@@ -1,22 +1,41 @@
-import { Clapperboard, Plus } from "lucide-react";
-
+import { useState } from "react";
+import { Plus } from "lucide-react";
 export default function Header({ onAdd }: { onAdd: () => void }) {
+  const [today] = useState(() => new Date());
   return (
-    <header className="flex items-center justify-between gap-3 pt-6">
+    <header className="flex items-center justify-between py-5 md:py-7">
       <div className="flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-xl bg-accent text-ink">
-          <Clapperboard size={22} />
+        <svg
+          aria-hidden="true"
+          width="34"
+          height="30"
+          viewBox="0 0 34 30"
+          fill="currentColor"
+          className="text-accent"
+        >
+          <path d="M0 27 10 3h6L6 27zm9 0L19 3h6L15 27zm9 0L28 3h6L24 27z" />
+        </svg>
+        <h1 className="font-display text-4xl tracking-tight pt-1 leading-none">
+          Slate
+        </h1>
+        <span className="hidden sm:block ml-2 pl-5 border-l border-line text-sm text-muted">
+          Release tracker
         </span>
-        <div>
-          <h1 className="font-display text-3xl leading-none">Slate</h1>
-          <p className="mt-1 hidden text-sm text-muted sm:block">
-            Release tracker for a fictional studio
-          </p>
-        </div>
       </div>
-      <button className="btn btn-primary" onClick={onAdd}>
-        <Plus size={18} /> New release
-      </button>
+      <div className="flex items-center gap-6">
+        <span className="hidden md:block text-sm text-muted">
+          {today.toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
+        </span>
+        <button className="btn btn-primary" onClick={onAdd}>
+          <Plus size={17} />
+          New release
+        </button>
+      </div>
     </header>
   );
 }

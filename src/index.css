@@ -3,12 +3,12 @@
 @import "@fontsource-variable/instrument-sans";
 
 @theme {
-  --color-ink: #0f1119;
-  --color-surface: #181b26;
-  --color-line: #2a2e3d;
-  --color-paper: #f0ece3;
-  --color-muted: #9da0b0;
-  --color-accent: #e8b04b;
+  --color-ink: #101315;
+  --color-surface: #191d20;
+  --color-line: #303538;
+  --color-paper: #f5f2eb;
+  --color-muted: #adb5bb;
+  --color-accent: #efd3a4;
   --font-sans: "Instrument Sans Variable", sans-serif;
   --font-display: "Newsreader Variable", serif;
 }
@@ -19,12 +19,6 @@
   }
   body {
     @apply bg-ink font-sans text-paper antialiased;
-    background-image: radial-gradient(
-      90rem 30rem at 50% -10rem,
-      #232941,
-      transparent
-    );
-    background-repeat: no-repeat;
   }
   h1,
   h2,
@@ -89,6 +83,30 @@
   }
 }
 
-@media (min-width: 1024px) {
-  html { font-size: 14px; }
+.feature {
+  background:
+    linear-gradient(90deg, #070c10a6, transparent 75%),
+    linear-gradient(0deg, #070c10db, transparent 60%, #070c1038);
+}
+.feature-art {
+  animation: settle 1.45s cubic-bezier(0.2, 0.65, 0.25, 1);
+}
+@keyframes settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+.filter-panel {
+  animation: fade 0.2s ease-out;
+}
+@media (min-width: 640px) {
+  .release-row {
+    padding-inline: 12px;
+    margin-inline: -12px;
+  }
+}
+@media (max-width: 639px) {
+  .modal {
+    padding: 1.1rem;
+  }
 }

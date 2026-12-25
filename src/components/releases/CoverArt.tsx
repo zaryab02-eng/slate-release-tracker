@@ -16,10 +16,17 @@ export default function CoverArt({
   className?: string;
 }) {
   const id = useId().replace(/[^\w-]/g, "");
-  if (release.image)
+  const artwork =
+    release.image ??
+    (/^s[1-5]$/.test(release.id) ? `/covers/${release.id}.webp` : undefined);
+  if (artwork)
     return (
       <img
-        src={release.image}
+        src={artwork}
+        style={{
+          objectPosition:
+            release.id === "s3" && !release.image ? "70% center" : "center",
+        }}
         alt=""
         draggable={false}
         className={`object-cover ${className}`}

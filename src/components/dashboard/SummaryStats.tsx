@@ -1,78 +1,48 @@
-import { STATUSES, type Release, type Status } from "../../types";
-import { isUpcoming } from "../../lib/releaseUtils";
-import CoverArt from "../releases/CoverArt";
-
+import { STATUSES, type Status, type Release } from "../../types";
+import { tone } from "../ui/statusColors";
 interface Props {
   releases: Release[];
   selected: Status | "All";
   onSelect: (s: Status | "All") => void;
 }
-
-const fan = [
-  "-rotate-12 translate-y-3",
-  "z-10 -mx-8",
-  "rotate-12 translate-y-3",
-];
-
 export default function SummaryStats({ releases, selected, onSelect }: Props) {
-  const upcoming = releases
-    .filter(isUpcoming)
-    .sort((a, b) => a.date.localeCompare(b.date));
-
   return (
-    <section
-      aria-label="Summary"
-      className="mt-6 overflow-hidden rounded-3xl border border-line bg-linear-to-br from-[#262b45] via-surface to-ink"
+    <div
+      role="group"
+      aria-label="Filter by status"
+      className="mb-4 grid grid-cols-[1fr_1.2fr_.85fr_1fr] divide-x divide-line rounded-xl border border-line bg-surface/60 sm:grid-cols-4 md:mb-5"
     >
-      <div className="flex items-center justify-between gap-6 p-6 sm:px-8">
-        <div>
-          <h2 className="font-display text-3xl leading-tight sm:text-5xl">
-            {upcoming.length} {upcoming.length === 1 ? "release" : "releases"}{" "}
-            on the way
-          </h2>
-          <p className="mt-2 text-muted">
-            {releases.length} in total across songs and short films
-          </p>
-        </div>
-        <div className="hidden shrink-0 pr-4 md:flex" aria-hidden="true">
-          {upcoming.slice(0, 3).map((r, i) => (
-            <div
-              key={r.id}
-              className={`size-32 overflow-hidden rounded-xl border border-white/20 shadow-xl shadow-black/60 ${fan[i]}`}
-            >
-              <CoverArt release={r} className="size-full" />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-px border-t border-line bg-line md:grid-cols-4">
-        {STATUSES.map((s) => {
-          const count = releases.filter((r) => r.status === s).length;
-          const share = releases.length ? (count / releases.length) * 100 : 0;
-          return (
-            <button
-              key={s}
-              aria-pressed={selected === s}
-              onClick={() => onSelect(selected === s ? "All" : s)}
-              className="bg-ink px-5 py-4 text-left transition hover:bg-surface aria-pressed:bg-line"
-            >
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="text-sm text-muted">{s}</span>
-                <span className="font-display text-3xl tabular-nums">
-                  {count}
-                </span>
-              </span>
-              <span className="mt-2 block h-1 rounded-full bg-line">
-                <span
-                  className="block h-full rounded-full bg-accent transition-all duration-500"
-                  style={{ width: `${share}%` }}
-                />
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </section>
+      {STATUSES.map((status) => {
+        const count = releases.filter((r) => r.status === status).length;
+        const share = releases.length ? count / releases.length : 0;
+        return (
+          <button
+            key={status}
+            aria-label={`${status}, ${count} ${count === 1 ? "release" : "releases"}`}
+            aria-pressed={selected === status}
+            onClick={() => onSelect(selected === status ? "All" : status)}
+            className="group relative flex min-w-0 flex-col items-center justify-center min-h-11 gap-0.5 py-1 text-muted transition-colors first:rounded-l-xl last:rounded-r-xl hover:bg-white/5 hover:text-paper aria-pressed:bg-white/10 aria-pressed:text-paper sm:flex-row sm:gap-2 sm:min-h-10"
+          >
+            <span className="text-base leading-none font-medium tabular-nums text-paper sm:text-lg">
+              {count}
+            </span>
+            <span className="text-[clamp(.675rem,3vw,.8rem)] leading-tight sm:text-sm">
+              {status === "In Production" ? (
+                <>
+                  <span className="sm:hidden">Production</span>
+                  <span className="hidden sm:inline">{status}</span>
+                </>
+              ) : status}
+            </span>
+            <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-line sm:inset-x-5">
+              <span
+                className={`block h-full origin-left rounded-full transition-transform duration-500 ${tone[status]}`}
+                style={{ transform: `scaleX(${share})` }}
+              />
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import type { Release, ReleaseDraft } from "./types";
 import { useReleases } from "./hooks/useReleases";
 import { defaultFilters, filterReleases } from "./lib/releaseUtils";
 import Header from "./components/layout/Header";
-import SummaryStats from "./components/dashboard/SummaryStats";
+
 import NextReleaseCard from "./components/dashboard/NextReleaseCard";
 import ReleaseTimeline from "./components/dashboard/ReleaseTimeline";
 import ReleaseFilters from "./components/releases/ReleaseFilters";
@@ -17,6 +17,7 @@ import Toast from "./components/ui/Toast";
 export default function App() {
   const { releases, save, remove, recovered } = useReleases();
   const [filters, setFilters] = useState(defaultFilters);
+  const [fromSchedule, setFromSchedule] = useState(false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [editing, setEditing] = useState<Release | "new" | null>(null);
   const [deleting, setDeleting] = useState<Release | null>(null);
@@ -31,6 +32,10 @@ export default function App() {
   }, [toast]);
 
   const visible = filterReleases(releases, filters);
+  const openScheduled = (release: Release) => {
+    setFromSchedule(true);
+    setViewing(release.id);
+  };
   const current = editing && editing !== "new" ? editing : undefined;
 
   const handleSave = (draft: ReleaseDraft) => {
@@ -57,23 +62,25 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="mx-auto max-w-6xl px-4 pb-20 sm:px-8">
+      <div className="mx-auto max-w-[1250px] px-4 pb-20 sm:px-8">
         <Header onAdd={() => setEditing("new")} />
         <main>
-          <SummaryStats
-            releases={releases}
-            selected={filters.status}
-            onSelect={(status) => setFilters({ ...filters, status })}
-          />
-          <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_18rem]">
-            <NextReleaseCard releases={releases} />
-            <ReleaseTimeline releases={releases} />
+          <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+            <NextReleaseCard releases={releases} onOpen={openScheduled} />
+            <ReleaseTimeline releases={releases} onOpen={openScheduled} />
           </div>
-          <div className="mt-10 space-y-5">
-            <ReleaseFilters filters={filters} onChange={setFilters} />
+          <div className="mt-3 md:mt-5">
+            <ReleaseFilters
+              filters={filters}
+              onChange={setFilters}
+              releases={releases}
+            />
             <ReleaseList
               releases={visible}
-              onOpen={(r) => setViewing(r.id)}
+              onOpen={(r) => {
+                setFromSchedule(false);
+                setViewing(r.id);
+              }}
               onEdit={startEdit}
               onDelete={startDelete}
               onReset={() => setFilters(defaultFilters)}
@@ -84,7 +91,9 @@ export default function App() {
 
       {viewing && (
         <ReleaseViewer
-          releases={visible}
+          releases={
+            fromSchedule ? filterReleases(releases, defaultFilters) : visible
+          }
           id={viewing}
           onChange={setViewing}
           onClose={() => setViewing(null)}
