@@ -2,6 +2,12 @@
 
 Internal dashboard for a fictional AI film and music studio to manage upcoming and past song and short-film releases. Built for The Moon Devs Vibe Coder Intern challenge.
 
+## Project progress
+
+Release management, the timeline, cover cropping and browser storage are implemented. Both `npm run lint` and `npm run build` passed locally.
+
+Next steps include testing the release workflow on desktop and mobile, checking keyboard navigation and verifying the deployed app.
+
 ## Intended users
 
 Producers and release coordinators who need to see what is coming out, when, and at what stage.
