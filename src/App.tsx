@@ -113,9 +113,13 @@ export default function App() {
           title={deleting.title}
           onClose={() => setDeleting(null)}
           onConfirm={() => {
-            remove(deleting.id);
+            const stored = remove(deleting.id);
             setDeleting(null);
-            setToast("Release deleted");
+            setToast(
+              stored
+                ? "Release deleted"
+                : "Couldn’t save the deletion. The release may return on refresh.",
+            );
           }}
         />
       )}

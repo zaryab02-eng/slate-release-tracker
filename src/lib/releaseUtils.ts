@@ -30,7 +30,7 @@ export function filterReleases(list: Release[], f: Filters) {
         (f.status === "All" || r.status === f.status) &&
         (f.view === "All" ||
           (f.view === "Upcoming"
-            ? daysUntil(r.date) >= 0
+            ? isUpcoming(r)
             : daysUntil(r.date) < 0)),
     )
     .sort((a, b) =>
